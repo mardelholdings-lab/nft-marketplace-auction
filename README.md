@@ -47,6 +47,19 @@ burning, and metadata JSON handling.
 - Checks-effects-interactions plus a reentrancy lock on every value-moving
   function.
 
+## Demo front-end (`frontend/`)
+
+A working marketplace UI for MarketNFT + Marketplace: MetaMask connect, a
+gallery panel (look up any token ID for its owner, token URI, EIP-2981
+royalty on a reference sale, and live market status), list-for-sale with
+automatic approval, buy at the exact listing price, and a full auction panel
+(create with reserve + duration, load state with minimum-next-bid, bid, and
+settle after the end). Sale proceeds, royalties, and refunds land in the
+pull-payment panel — check `pendingWithdrawals` and claim with `withdraw()`.
+Static HTML + ethers v6 — open `frontend/index.html`, deploy the contracts on
+a testnet (Sepolia / BNB Testnet / Base Sepolia), paste the addresses,
+connect, and trade. **Testnet demo only, ETH only — no real funds.**
+
 ## Tests
 
 `npm install && npm test` — compiles with solc 0.8.20 and runs the suite
@@ -62,6 +75,7 @@ settle-before-end reverts, and the no-bid auction return path.
 - One NFT contract interface is assumed (ERC-721 + optional EIP-2981);
   non-2981 tokens simply pay no royalty (handled via try/catch).
 - No ERC-20 payment support — all sales are in ETH.
-- No front-end; interactions are contract calls (Remix or scripts).
+- The demo front-end (above) is a testnet showcase, not a production UI —
+  no offer panel yet; offers are contract calls (Remix or scripts).
 - Before any real deployment: independent audit, multisig ownership,
   and a testnet shakedown.

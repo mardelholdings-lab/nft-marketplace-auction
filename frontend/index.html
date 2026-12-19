@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NFT Marketplace — Demo dApp</title>
+<style>
+  body { font-family: system-ui, sans-serif; background:#0b0e14; color:#e6e6e6; margin:0; padding:24px; }
+  .card { background:#141926; border:1px solid #232a3d; border-radius:14px; padding:24px; }
+  .wrap { max-width:960px; margin:0 auto; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:16px; }
+  @media (max-width:760px) { .grid { grid-template-columns:1fr; } }
+  h1 { font-size:20px; margin:0 0 4px; } h2 { font-size:16px; margin:0 0 6px; }
+  p.sub { color:#9aa4b2; margin:0 0 18px; font-size:14px; }
+  label { display:block; font-size:13px; color:#9aa4b2; margin:14px 0 6px; }
+  input { width:100%; box-sizing:border-box; padding:10px; border-radius:8px; border:1px solid #2b3448; background:#0b0e14; color:#e6e6e6; }
+  button { margin-top:12px; width:100%; padding:11px; border:0; border-radius:8px; background:#f97316; color:#111; font-weight:700; cursor:pointer; }
+  button.secondary { background:#232a3d; color:#e6e6e6; }
+  .row { display:flex; gap:10px; } .row button { flex:1; }
+  .stat { display:flex; justify-content:space-between; gap:12px; padding:8px 0; border-bottom:1px solid #1d2436; font-size:14px; }
+  .stat b { text-align:right; word-break:break-all; }
+  #status { margin-top:16px; font-size:13px; color:#9aa4b2; white-space:pre-wrap; word-break:break-word; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <h1>NFT Marketplace — Demo</h1>
+    <p class="sub">Fixed-price listings, escrowed offers and English auctions with EIP-2981 creator royalties and pull payments. Built on MarketNFT + Marketplace from this repo. ETH only.</p>
+
+    <button id="connect">Connect MetaMask</button>
+    <div id="account" style="font-size:13px;color:#9aa4b2;margin-top:8px;">Not connected</div>
+
+    <label>MarketNFT contract address</label>
+    <input id="nftAddr" placeholder="0x... (deploy MarketNFT first)">
+    <label>Marketplace contract address</label>
+    <input id="marketAddr" placeholder="0x... (deploy Marketplace first)">
+
+    <div class="stat"><span>Collection</span><b id="collection">—</b></div>
+    <div class="stat"><span>Collection royalty</span><b id="collectionRoyalty">—</b></div>
+    <div class="stat"><span>Platform fee</span><b id="platformFee">—</b></div>
+    <button class="secondary" id="refreshContracts">Load contract info</button>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>Gallery — inspect a token</h2>
+      <label>Token ID</label>
+      <input id="galleryTokenId" type="number" min="1" step="1" placeholder="e.g. 1">
+      <button id="loadToken">Load token</button>
+      <div class="stat"><span>Owner</span><b id="tokenOwner">—</b></div>
+      <div class="stat"><span>Token URI</span><b id="tokenUri">—</b></div>
+      <div class="stat"><span>Royalty on a 1 ETH sale</span><b id="tokenRoyalty">—</b></div>
+      <div class="stat"><span>Market status</span><b id="tokenMarket">—</b></div>
+    </div>
+
+    <div class="card">
+      <h2>List for sale</h2>
+      <label>Token ID</label>
+      <input id="listTokenId" type="number" min="1" step="1" placeholder="e.g. 1">
+      <label>Price (ETH)</label>
+      <input id="listPrice" type="number" min="0" step="any" placeholder="e.g. 0.5">
+      <button id="listBtn">List token (approves automatically)</button>
+      <div class="stat"><span>Last listing created</span><b id="lastListing">—</b></div>
+    </div>
+
+    <div class="card">
+      <h2>Buy a listing</h2>
+      <label>Listing ID</label>
+      <input id="buyListingId" type="number" min="1" step="1" placeholder="e.g. 1">
+      <button class="secondary" id="loadListing">Load listing</button>
+      <div class="stat"><span>Seller</span><b id="listingSeller">—</b></div>
+      <div class="stat"><span>Token</span><b id="listingToken">—</b></div>
+      <div class="stat"><span>Exact price</span><b id="listingPrice">—</b></div>
+      <div class="stat"><span>Active</span><b id="listingActive">—</b></div>
+      <button id="buyBtn">Buy at exact price</button>
+      <button class="secondary" id="cancelListingBtn">Cancel listing (seller only)</button>
+    </div>
+
+    <div class="card">
+      <h2>Auctions</h2>
+      <label>Token ID (to auction)</label>
+      <input id="aucTokenId" type="number" min="1" step="1" placeholder="e.g. 2">
+      <label>Reserve price (ETH)</label>
+      <input id="aucReserve" type="number" min="0" step="any" placeholder="e.g. 0.25">
+      <label>Duration (seconds)</label>
+      <input id="aucDuration" type="number" min="1" step="1" placeholder="e.g. 3600">
+      <button id="createAuctionBtn">Create auction (approves automatically)</button>
+      <div class="stat"><span>Last auction created</span><b id="lastAuction">—</b></div>
+      <label>Auction ID</label>
+      <input id="aucId" type="number" min="1" step="1" placeholder="e.g. 1">
+      <button class="secondary" id="loadAuction">Load auction</button>
+      <div class="stat"><span>Seller</span><b id="aucSeller">—</b></div>
+      <div class="stat"><span>Token</span><b id="aucToken">—</b></div>
+      <div class="stat"><span>Reserve</span><b id="aucReserveOut">—</b></div>
+      <div class="stat"><span>Highest bid</span><b id="aucHighest">—</b></div>
+      <div class="stat"><span>Ends</span><b id="aucEnd">—</b></div>
+      <div class="stat"><span>Minimum next bid</span><b id="aucMinBid">—</b></div>
+      <label>Your bid (ETH)</label>
+      <input id="bidAmount" type="number" min="0" step="any" placeholder="e.g. 0.3">
+      <div class="row">
+        <button id="bidBtn">Place bid</button>
+        <button id="settleBtn">Settle</button>
+      </div>
+      <button class="secondary" id="cancelAuctionBtn">Cancel auction (seller, no bids)</button>
+    </div>
+
+    <div class="card">
+      <h2>Your pull payments</h2>
+      <p class="sub" style="margin-bottom:4px;">Sale proceeds, royalties, fees and refunds are credited here — nothing is pushed to your wallet automatically.</p>
+      <div class="stat"><span>Pending withdrawals</span><b id="pending">—</b></div>
+      <div class="row">
+        <button class="secondary" id="refreshPending">Refresh</button>
+        <button id="withdrawBtn">Withdraw</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="status">Demo front-end for a testnet deployment. Deploy MarketNFT + Marketplace (Remix, Sepolia / BNB Testnet / Base Sepolia), paste the addresses, connect, and trade. No real funds — testnet only, ETH only.</div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/ethers@6.13.0/dist/ethers.umd.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
